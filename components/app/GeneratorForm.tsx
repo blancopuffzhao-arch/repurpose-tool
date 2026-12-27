@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { QuotaState } from "@/lib/quota";
 import { SAMPLE_EN, SAMPLE_ZH } from "@/lib/sample";
+import { IS_STATIC } from "@/lib/runtime";
 
 interface Props {
   busy: boolean;
@@ -58,7 +59,10 @@ export default function GeneratorForm({ busy, error, quota, onGenerate }: Props)
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
 
-  const canSubmit = !busy && (mode === "text" ? text.trim().length >= 80 : url.trim().length > 0);
+  const urlBlocked = IS_STATIC;
+  const canSubmit =
+    !busy &&
+    (mode === "text" ? text.trim().length >= 80 : !urlBlocked && url.trim().length > 0);
 
   function submit() {
     if (!canSubmit) return;
@@ -68,11 +72,11 @@ export default function GeneratorForm({ busy, error, quota, onGenerate }: Props)
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        一篇文章 → 5 版平台贴文
+        一篇文章 → 7 版平台贴文
       </h1>
       <p className="mt-2 text-slate-600">
         粘贴长文（博客 / 通讯 / 演讲稿 / 采访稿），生成 LinkedIn、X、小红书、微博、Newsletter
-        五个版本的原生草稿。
+        、Telegram、公众号七个版本的原生草稿。
       </p>
 
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -125,11 +129,18 @@ export default function GeneratorForm({ busy, error, quota, onGenerate }: Props)
           </div>
         ) : (
           <div className="mt-4">
+            {urlBlocked && (
+              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                URL 导入是 <span className="font-semibold">web 版功能，即将上线</span>
+                （静态演示版无服务端，浏览器直连目标站点受 CORS 限制）。请切换到「粘贴正文」。
+              </div>
+            )}
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
+              disabled={urlBlocked}
               placeholder="https://example.com/your-article"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
             />
             <p className="mt-2 text-xs text-slate-400">
               提示：微信公众号 / 知乎 / Medium 等站点会拦截抓取，失败时请直接粘贴正文。
@@ -149,7 +160,7 @@ export default function GeneratorForm({ busy, error, quota, onGenerate }: Props)
           disabled={!canSubmit}
           className="mt-4 w-full rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white transition hover:bg-brand-500 active:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          {busy ? "生成中（约 10–30 秒）…" : "生成 5 版贴文 · 消耗 1 篇额度"}
+          {busy ? "生成中…" : "生成 7 版贴文 · 消耗 1 篇额度"}
         </button>
 
         {quota && <QuotaHint quota={quota} />}

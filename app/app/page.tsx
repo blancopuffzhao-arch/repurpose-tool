@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getQuotaProvider, type QuotaState } from "@/lib/quota";
 import type { LicenseInfo } from "@/lib/license";
-import type { GenerateResult } from "@/lib/engine";
+import { mockGenerate, type GenerateResult } from "@/lib/engine";
+import { IS_STATIC } from "@/lib/runtime";
 import GeneratorForm from "@/components/app/GeneratorForm";
 import ResultView from "@/components/app/ResultView";
 import LicenseModal from "@/components/app/LicenseModal";
@@ -27,7 +28,9 @@ function EngineBadge({ meta }: { meta: GenerateResult["meta"] }) {
   if (meta.engine === "mock") {
     return (
       <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-        Demo 模式（未配置 DeepSeek key，输出为模板草稿）
+        {IS_STATIC
+          ? "演示模式（本地生成，零成本）"
+          : "Demo 模式（未配置 DeepSeek key，输出为模板草稿）"}
       </span>
     );
   }
@@ -70,6 +73,10 @@ export default function AppPage() {
     try {
       let text = (input.text ?? "").trim();
       if (input.url) {
+        if (IS_STATIC) {
+          // 静态版无服务端：浏览器直连目标站点受 CORS 限制，优雅降级为提示
+          throw new Error("URL 导入是 web 版功能，即将上线（浏览器端受 CORS 限制）。请直接粘贴正文。");
+        }
         const r = await fetch("/api/fetch-url", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -90,17 +97,24 @@ export default function AppPage() {
       }
 
       const st = await provider.getState();
-      const r = await fetch("/api/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-User-Id": st.userId,
-          "X-License-Key": st.licenseKey ?? "",
-        },
-        body: JSON.stringify({ text }),
-      });
-      const d = (await r.json().catch(() => ({}))) as GenerateResult & { error?: string };
-      if (!r.ok) throw new Error(d.error ?? "生成失败，请稍后重试。");
+      let d: GenerateResult;
+      if (IS_STATIC) {
+        // 静态演示版：直接用客户端 mock 引擎生成七平台结果（零网络、零成本）
+        d = mockGenerate(text);
+      } else {
+        const r = await fetch("/api/generate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Id": st.userId,
+            "X-License-Key": st.licenseKey ?? "",
+          },
+          body: JSON.stringify({ text }),
+        });
+        const dd = (await r.json().catch(() => ({}))) as GenerateResult & { error?: string };
+        if (!r.ok) throw new Error(dd.error ?? "生成失败，请稍后重试。");
+        d = dd;
+      }
 
       await provider.recordSuccess();
       setResult(d);
@@ -145,6 +159,13 @@ export default function AppPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {IS_STATIC && (
+          <div className="mx-auto mb-6 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <span className="font-semibold">演示模式（本地生成，零成本）：</span>
+            本页为 GitHub Pages 静态演示版，结果由本地 mock 引擎即时生成；DeepSeek
+            真实生成、URL 导入与真实 license 校验将在 web 版（Vercel）上线。
+          </div>
+        )}
         {result ? (
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

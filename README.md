@@ -1,11 +1,12 @@
-# Repurpose — 长文 → 5 平台原生贴文生成器（MVP）
+# Repurpose — 长文 → 7 平台原生贴文生成器（MVP）
 
-把一篇长文（博客 / 通讯 / 演讲稿 / 采访稿）一键转成 5 个平台的原生贴文草稿：
-**LinkedIn post · X thread · 小红书 · 微博 · Newsletter**。
+把一篇长文（博客 / 通讯 / 演讲稿 / 采访稿）一键转成 7 个平台的原生贴文草稿：
+**LinkedIn post · X thread · 小红书 · 微博 · Newsletter · Telegram · 公众号**。
 
 - 本地零配置即可跑通全部流程：未设置 `DEEPSEEK_API_KEY` 时自动走 **mock 引擎**（基于本地拆解结果组装高质量模板草稿，零成本）。
 - 设置 key 后走 **DeepSeek openai-compatible API**，输出为平台调优的重写稿。
-- 已完成构建/单测/端到端验证（`npm run build` ✅、`npm test` 19 用例 ✅、dev 服务 curl 200 ✅）。
+- 已完成构建/单测/端到端验证（`npm run build` ✅、`npm test` 20 用例 ✅、dev 服务 curl 200 ✅）。
+- **静态演示版已上线**：<https://blancopuffzhao-arch.github.io/repurpose-tool/>（GitHub Pages，见下方「静态演示版」）。
 
 ---
 
@@ -59,12 +60,12 @@ npm run dev        # http://localhost:3000  → 首页 Landing；生成器在 /a
 其他命令：
 
 ```bash
-npm test           # vitest：19 个用例（10 篇样本，纯离线，mock 模式可跑）
+npm test           # vitest：20 个用例（10 篇样本，纯离线，mock 模式可跑）
 npm run build      # Next.js 生产构建
 npm start          # 跑构建产物
 ```
 
-**无需任何 env**：不设 `DEEPSEEK_API_KEY` 即为 mock 模式，输入 → 5 版输出 → 编辑/复制/下载全流程可用。
+**无需任何 env**：不设 `DEEPSEEK_API_KEY` 即为 mock 模式，输入 → 7 版输出 → 编辑/复制/下载全流程可用。
 
 ## 环境变量清单
 
@@ -77,6 +78,8 @@ npm start          # 跑构建产物
 | `COST_ALERT_USD` | `5` | 累计预估成本每超过一个阈值打一次 warn 日志 |
 | `GUMROAD_ACCESS_TOKEN` | 空 | Gumroad API token（接入后使用） |
 | `GUMROAD_PRODUCT_ID_STARTER/PRO/LTD` | 空 | 三个商品的 product id（接入后使用） |
+| `LICENSE_KEYS_JSON` | 空 | 自签发 license key（服务端手动履约）：`{"RP-ST-XXXX":"starter","RP-PR-XXXX":"pro","RP-LT-XXXX":"lifetime"}` |
+| `NEXT_PUBLIC_LICENSE_KEYS_JSON` | 空 | 静态演示版专用：构建时内联进客户端 bundle 的自签发 key（公开可见，仅演示用） |
 
 复制 `.env.example` 为 `.env.local` 使用。**构建时不需要 key**（env 只在路由运行时读取）。
 
@@ -106,6 +109,27 @@ token 估算：中文 ≈ 1.5 字符/token，其他 ≈ 4 字符/token（`lib/en
 - Starter 满额 50 篇/月 ≈ **$0.07**；1000 篇 ≈ **$1.4**。
 - 若账户开通更便宜的 flash 类模型：设 `DEEPSEEK_MODEL=deepseek-flash` 并在 `lib/engine/cost.ts` 的 `MODEL_PRICING` 补该模型官方定价即可（估算与护栏自动跟进）。
 - `deepseek-reasoner` 已内置定价（$0.55 / $2.19 per 1M）。
+
+## 静态演示版（GitHub Pages）
+
+**线上地址：<https://blancopuffzhao-arch.github.io/repurpose-tool/>**（免费 3 篇配额，与生产版共用 localStorage 逻辑）。
+
+构建与发布（产物目录 `out/` 拷贝到 `releases/repurpose-pages` 仓库的 `gh-pages` 分支）：
+
+```bash
+GH_PAGES=1 npm run build   # scripts/build.mjs 注入 NEXT_PUBLIC_GH_PAGES=1 并执行 next build
+```
+
+`next.config.ts` 仅在 `GH_PAGES=1` 时启用 `output:"export"` + `basePath/assetPrefix="/repurpose-tool"`，因此 **Vercel 生产版路径不受影响**。静态演示版行为（由 `lib/runtime.ts` 的 `IS_STATIC` 切换）：
+
+| 能力 | 静态演示版（GitHub Pages） | 生产版（Vercel，`releases/repurpose`） |
+| --- | --- | --- |
+| 生成 | 客户端直接调 `lib/engine` 的 `mockGenerate`（本地生成，零成本；UI 标注「演示模式」） | `/api/generate` + DeepSeek 真实生成（mock 自动回退） |
+| URL 导入 | 显示「web 版功能，即将上线」（浏览器直连受 CORS 限制） | `/api/fetch-url` 服务端抓取 |
+| License | 客户端校验：DEV key + `NEXT_PUBLIC_LICENSE_KEYS_JSON` 自签发 key | `/api/license/validate` + 服务端 `LICENSE_KEYS_JSON` |
+| 成本护栏 | 不适用（零成本）；代码保留 | `/api/generate` 内 checkAndRecord 生效 |
+
+已知限制：静态版公开 bundle 中的自签发 key 可被反编译提取（仅用于演示）；Gumroad 真实校验、URL 抓取、DeepSeek 真实生成均在 Vercel 生产版可用。
 
 ## 部署到 Vercel
 
