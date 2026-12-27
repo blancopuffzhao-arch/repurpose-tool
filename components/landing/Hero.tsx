@@ -5,7 +5,7 @@ export default function Hero() {
     <section className="border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-24 text-center sm:px-6 sm:pt-32">
         <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-sm font-medium text-slate-700">
-          Private beta. 3 free posts, no credit card.
+          AI repurposing for creators and teams
         </span>
         <h1 className="mx-auto mt-8 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
           One long-form piece. <span className="text-brand-600">Seven native posts.</span>
@@ -18,7 +18,7 @@ export default function Hero() {
             href="/app"
             className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-brand-500"
           >
-            Start free
+            Try 3 free posts
           </Link>
           <a
             href="#how-it-works"
