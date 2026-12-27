@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blancopuffzhao-arch.github.io/repurpose-tool/sitemap.xml
