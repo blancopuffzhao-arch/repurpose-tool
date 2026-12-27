@@ -227,3 +227,14 @@ npm test
 4. **构建期不能依赖 key**：env 只在 API 路由运行时读取，无 key 构建/部署/运行均不受影响。
 5. **SSRF**：`/api/fetch-url` 已挡 localhost/私网 IP 字面量；生产建议再加 DNS 解析校验 + 出网代理白名单。
 6. 服务端状态（护栏）内存化，Serverless 冷启动清零——已写入 README 提醒换 Supabase/Redis。
+
+## License 履约（MVP 实操）
+
+Gumroad 2026 UI 不再提供按订单自动发 key 的开关，MVP 采用**自签发 key + 手动履约**（24h 内邮件发送）：
+
+1. 买家在 Gumroad 下单（Starter/Pro/LTD）
+2. 你在 Gumroad Sales 页看到订单 → 生成 key：`node -e "console.log('RP-ST-'+require('crypto').randomBytes(4).toString('hex').toUpperCase())"`（前缀 RP-ST/RP-PR/RP-LT 对应三档）
+3. 把 key 加到 Vercel 环境变量 `LICENSE_KEYS_JSON`（{"KEY":"plan"}），redeploy（约 30 秒生效）
+4. 通过 Gumroad 订单页给买家发邮件（附 key + app 链接）
+
+自动化升级路径：Gumroad Sales API（GET /v2/sales?buyer_email=...）+ Workflows 邮件模板，见 README「Gumroad 收款衔接」。

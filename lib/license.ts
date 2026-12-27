@@ -38,10 +38,29 @@ const DEV_KEYS: Record<string, Plan> = {
 
 export interface ParsedLicenseKey {
   key: string;
-  source: "dev" | "gumroad";
+  source: "dev" | "self" | "gumroad";
   plan?: Plan;
   planLabel?: string;
   monthlyLimit?: number | null;
+}
+
+/**
+ * 自签发 license key（生产环境手动履约用）：
+ * 环境变量 LICENSE_KEYS_JSON = {"RP-ST-ABC123":"starter","RP-PR-ABC123":"pro","RP-LT-ABC123":"lifetime"}
+ * 生成命令：node -e "console.log('RP-ST-'+require('crypto').randomBytes(4).toString('hex').toUpperCase())"
+ */
+function loadSelfIssuedKeys(): Record<string, Plan> {
+  try {
+    const raw = process.env.LICENSE_KEYS_JSON ?? "{}";
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const out: Record<string, Plan> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v === "starter" || v === "pro" || v === "lifetime") out[k.toUpperCase()] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 export function parseLicenseKey(key: string): ParsedLicenseKey | null {
@@ -55,6 +74,16 @@ export function parseLicenseKey(key: string): ParsedLicenseKey | null {
       plan,
       planLabel: PLAN_LABELS[plan],
       monthlyLimit: PLAN_MONTHLY_LIMITS[plan],
+    };
+  }
+  const self = loadSelfIssuedKeys()[k];
+  if (self) {
+    return {
+      key: k,
+      source: "self",
+      plan: self,
+      planLabel: PLAN_LABELS[self],
+      monthlyLimit: PLAN_MONTHLY_LIMITS[self],
     };
   }
   // Gumroad license key 形如 XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX

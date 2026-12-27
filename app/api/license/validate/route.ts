@@ -32,6 +32,16 @@ export async function POST(req: Request) {
     });
   }
 
+  if (parsed.source === "self") {
+    return Response.json({
+      status: "valid",
+      key: parsed.key,
+      plan: parsed.plan,
+      planLabel: parsed.planLabel,
+      monthlyLimit: parsed.monthlyLimit ?? null,
+    });
+  }
+
   return Response.json({
     status: "pending",
     message:
