@@ -6,6 +6,7 @@ interface Tier {
   period: string;
   tagline: string;
   features: string[];
+  buyUrl: string;
   highlight?: boolean;
   badge?: string;
 }
@@ -16,6 +17,7 @@ const TIERS: Tier[] = [
     price: "$19",
     period: "/month",
     tagline: "For consistent creators who publish weekly.",
+    buyUrl: "https://havenquant.gumroad.com/l/repurpose-starter",
     features: [
       "50 posts per month (each generation = 7 platform drafts)",
       "All 7 platforms: LinkedIn, X, 小红书, 微博, Newsletter, Telegram, 公众号",
@@ -30,6 +32,7 @@ const TIERS: Tier[] = [
     price: "$39",
     period: "/month",
     tagline: "For teams and daily publishers.",
+    buyUrl: "https://havenquant.gumroad.com/l/repurpose-pro",
     features: [
       "Unlimited posts",
       "Everything in Starter",
@@ -44,6 +47,7 @@ const TIERS: Tier[] = [
     price: "$79",
     period: "one-time",
     tagline: "Pay once, keep it forever. No subscription.",
+    buyUrl: "https://havenquant.gumroad.com/l/repurpose-ltd",
     features: [
       "Everything in Pro, unlimited, forever",
       "One-time payment, no recurring fees",
@@ -101,15 +105,23 @@ export default function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/app"
+              <a
+                href={t.buyUrl}
+                target="_blank"
+                rel="noopener"
                 className={
                   t.highlight
                     ? "mt-6 block rounded-xl bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-brand-500"
                     : "mt-6 block rounded-xl border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 }
               >
-                Start free, then upgrade
+                Buy {t.name}
+              </a>
+              <Link
+                href="/app"
+                className="mt-2 block text-center text-xs text-slate-500 underline hover:text-slate-700"
+              >
+                or try 3 free generations first
               </Link>
             </div>
           ))}
