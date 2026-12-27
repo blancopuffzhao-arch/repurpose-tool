@@ -272,3 +272,8 @@ Gumroad 2026 UI 不再提供按订单自动发 key 的开关，MVP 采用**自�
 4. 通过 Gumroad 订单页给买家发邮件（附 key + app 链接）
 
 自动化升级路径：Gumroad Sales API（GET /v2/sales?buyer_email=...）+ Workflows 邮件模板，见 README「Gumroad 收款衔接」。
+
+## 社区与入口
+
+- X：[@HavenQuant](https://x.com/HavenQuant)（作者账号）
+- 国内版内容产品（提示词包 / 实操手册）：SkillPay 货架「[老赵的 AI 自赚技能铺](https://skillpay.alipay.com/public/laozhao-skills)」
