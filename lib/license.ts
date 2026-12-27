@@ -1,0 +1,65 @@
+/**
+ * Gumroad license key 衔接（stub）。
+ * 真实校验需接入 Gumroad License API / Webhook —— 见 README「Gumroad 收款衔接」。
+ * 本地开发可用 DEV key 直接激活对应档位（仅体验层，不影响服务端）。
+ */
+
+export type Plan = "free" | "starter" | "pro" | "lifetime";
+
+export interface LicenseInfo {
+  key: string;
+  plan: Plan;
+  planLabel: string;
+  monthlyLimit: number | null;
+  source: "dev" | "gumroad";
+  expiresAt: string | null;
+}
+
+export const PLAN_LABELS: Record<Plan, string> = {
+  free: "Free trial",
+  starter: "Starter（$19/mo，50 篇/月）",
+  pro: "Pro（$39/mo，不限篇数）",
+  lifetime: "Lifetime（$79 买断，不限篇数）",
+};
+
+export const PLAN_MONTHLY_LIMITS: Record<Plan, number | null> = {
+  free: null,
+  starter: 50,
+  pro: null,
+  lifetime: null,
+};
+
+/** 本地开发测试 key（仅开发环境体验用，见 LicenseModal 提示） */
+const DEV_KEYS: Record<string, Plan> = {
+  "DEV-REPURPOSE-STARTER": "starter",
+  "DEV-REPURPOSE-PRO": "pro",
+  "DEV-REPURPOSE-LTD": "lifetime",
+};
+
+export interface ParsedLicenseKey {
+  key: string;
+  source: "dev" | "gumroad";
+  plan?: Plan;
+  planLabel?: string;
+  monthlyLimit?: number | null;
+}
+
+export function parseLicenseKey(key: string): ParsedLicenseKey | null {
+  const k = (key ?? "").trim().toUpperCase();
+  if (!k) return null;
+  if (DEV_KEYS[k]) {
+    const plan = DEV_KEYS[k];
+    return {
+      key: k,
+      source: "dev",
+      plan,
+      planLabel: PLAN_LABELS[plan],
+      monthlyLimit: PLAN_MONTHLY_LIMITS[plan],
+    };
+  }
+  // Gumroad license key 形如 XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
+  if (/^[A-Z0-9]{8}(-[A-Z0-9]{8}){2,4}$/.test(k)) {
+    return { key: k, source: "gumroad" };
+  }
+  return null;
+}
