@@ -61,6 +61,13 @@ describe("prompts — 各平台模板", () => {
     expect(PLATFORM_SPECS.newsletter.rules.join(" ")).toMatch(/60/);
   });
 
+  it("telegram 禁止 hashtag，公众号为简体中文输出", () => {
+    expect(PLATFORM_SPECS.telegram.rules.join(" ")).toMatch(/no hashtags/i);
+    expect(PLATFORM_SPECS.telegram.rules.join(" ")).toMatch(/500/);
+    expect(PLATFORM_SPECS.gongzhonghao.outputLanguage).toContain("简体中文");
+    expect(PLATFORM_SPECS.gongzhonghao.rules.join(" ")).toMatch(/不使用话题标签/);
+  });
+
   it("user prompt 包含 json / 小红书 / schema 字段", () => {
     const p = buildUserPrompt(SAMPLES[0].text);
     expect(p).toMatch(/json/i);

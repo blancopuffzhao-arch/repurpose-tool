@@ -22,7 +22,7 @@ export default function HowItWorks() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
-          Three steps. Under a minute. No rewriting the same idea five times.
+          Three steps. Under a minute. No rewriting the same idea seven times.
         </p>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map((s) => (

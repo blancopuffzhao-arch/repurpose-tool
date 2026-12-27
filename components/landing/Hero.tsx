@@ -8,7 +8,7 @@ export default function Hero() {
           Private beta. 3 free posts, no credit card.
         </span>
         <h1 className="mx-auto mt-8 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
-          One long-form piece. <span className="text-brand-600">Five native posts.</span>
+          One long-form piece. <span className="text-brand-600">Seven native posts.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
           Paste once. Post everywhere.

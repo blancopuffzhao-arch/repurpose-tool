@@ -109,6 +109,27 @@ export function buildFallbackPost(platform: Platform, s: SourceAnalysis): PostDr
         ].join("\n"),
         hashtags: [],
       };
+    case "telegram":
+      return {
+        platform,
+        content: [truncate(s.summary, 200), "", point, "", "What do you think? 👇"].join("\n"),
+        hashtags: [],
+      };
+    case "gongzhonghao":
+      return {
+        platform,
+        title: truncate(point, 28),
+        content: [
+          truncate(s.summary, 80),
+          "",
+          "## 核心要点",
+          point,
+          ...(s.dataPoints[0] ? ["", `📊 ${s.dataPoints[0]}`] : []),
+          "",
+          "如果你觉得有用，欢迎转发给需要的人。",
+        ].join("\n"),
+        hashtags: [],
+      };
   }
 }
 

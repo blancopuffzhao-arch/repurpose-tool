@@ -17,8 +17,8 @@ const TIERS: Tier[] = [
     period: "/month",
     tagline: "For consistent creators who publish weekly.",
     features: [
-      "50 posts per month (each generation = 5 platform drafts)",
-      "All 5 platforms: LinkedIn, X, 小红书, 微博, Newsletter",
+      "50 posts per month (each generation = 7 platform drafts)",
+      "All 7 platforms: LinkedIn, X, 小红书, 微博, Newsletter, Telegram, 公众号",
       "Inline editor, one-click copy",
       "Download drafts as .md / .txt",
       "URL import when the site allows it",

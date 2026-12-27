@@ -1,4 +1,12 @@
-export const PLATFORMS = ["linkedin", "x", "xiaohongshu", "weibo", "newsletter"] as const;
+export const PLATFORMS = [
+  "linkedin",
+  "x",
+  "xiaohongshu",
+  "weibo",
+  "newsletter",
+  "telegram",
+  "gongzhonghao",
+] as const;
 
 export type Platform = (typeof PLATFORMS)[number];
 
@@ -8,6 +16,8 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   xiaohongshu: "小红书",
   weibo: "微博",
   newsletter: "Newsletter",
+  telegram: "Telegram",
+  gongzhonghao: "公众号",
 };
 
 /** 原文拆解结果（金句 / 要点 / 数据点等） */

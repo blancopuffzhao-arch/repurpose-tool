@@ -73,13 +73,15 @@ const FALLBACK_TAGS: Record<Platform, string[]> = {
   xiaohongshu: ["#干货分享", "#内容创作"],
   weibo: ["今日分享"],
   newsletter: [],
+  telegram: [],
+  gongzhonghao: [],
 };
 
 function tagsFor(platform: Platform, s: SourceAnalysis): string[] {
   const joined = `${s.summary} ${s.keyPoints.join(" ")}`.toLowerCase();
   const found: string[] = [];
   for (const [kw, tags] of TAG_MAP) if (joined.includes(kw)) found.push(...tags);
-  const max = platform === "x" ? 1 : platform === "newsletter" ? 0 : 4;
+  const max = platform === "x" ? 1 : platform === "newsletter" || platform === "telegram" || platform === "gongzhonghao" ? 0 : 4;
   return [...new Set([...found, ...FALLBACK_TAGS[platform]])].slice(0, max);
 }
 
@@ -217,6 +219,43 @@ function buildNewsletter(s: SourceAnalysis): PostDraft {
   return { platform: "newsletter", title: subject, content: body.join("\n"), hashtags: [] };
 }
 
+function buildTelegram(s: SourceAnalysis, seed: number): PostDraft {
+  const hook = truncate(s.goldenQuotes[0] ?? s.keyPoints[0] ?? s.summary, 120);
+  const body: string[] = [
+    `${hook} 🚀`,
+    "",
+    ...s.keyPoints.slice(0, 3).map((p) => `• ${p}`),
+    ...(s.dataPoints[0] ? ["", `📊 ${s.dataPoints[0]}`] : []),
+    "",
+    pick(["Full breakdown below 👇", "Agree? Drop your take in the comments 👇", "Save this one for later 📌"], seed) ??
+      "Full breakdown below 👇",
+  ];
+  return { platform: "telegram", content: body.join("\n"), hashtags: [] };
+}
+
+function buildGongzhonghao(s: SourceAnalysis, seed: number, isZh: boolean): PostDraft {
+  const title = truncate((s.summary || s.keyPoints[0] || "").replace(/\s+/g, " "), 28);
+  const p = s.keyPoints;
+  const body: string[] = [
+    truncate(s.summary, 90),
+    "",
+    "## 为什么值得关注",
+    p[0] ?? s.summary,
+    "",
+    "## 关键细节",
+    p[1] ?? p[0] ?? s.summary,
+    ...(s.dataPoints[0] ? ["", `数据也在印证这一点：${s.dataPoints[0]}`] : []),
+    ...(s.goldenQuotes[0] ? ["", `> “${s.goldenQuotes[0]}”`] : []),
+    "",
+    "## 给你的行动建议",
+    p[2] ?? "把上面的思路用在你正在做的事情上，一周后回来看结果。",
+    "",
+    pick(["如果这篇对你有启发，欢迎转发给需要的人。", "点击「在看」，让更多朋友看到这篇内容。"], seed) ??
+      "如果这篇对你有启发，欢迎转发给需要的人。",
+  ];
+  return { platform: "gongzhonghao", title, content: body.join("\n"), hashtags: [] };
+}
+
 export function mockGenerate(rawText: string): GenerateResult {
   const text = (rawText ?? "").slice(0, 16000);
   const source = decompose(text);
@@ -228,6 +267,8 @@ export function mockGenerate(rawText: string): GenerateResult {
     xiaohongshu: buildXiaohongshu(source, seed, isZh),
     weibo: buildWeibo(source, seed, isZh),
     newsletter: buildNewsletter(source),
+    telegram: buildTelegram(source, seed),
+    gongzhonghao: buildGongzhonghao(source, seed, isZh),
   };
   let outputChars = 0;
   for (const p of PLATFORMS) outputChars += posts[p].content.length + posts[p].hashtags.join(" ").length;

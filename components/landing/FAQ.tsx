@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: "How are the 3 free posts counted?",
-    a: "Every generation (which produces all 5 platform drafts) counts as 1 post. Free credits are stored in your browser and never expire. No credit card is required.",
+    a: "Every generation (which produces all 7 platform drafts) counts as 1 post. Free credits are stored in your browser and never expire. No credit card is required.",
   },
   {
     q: "What's the difference between subscription and LTD?",

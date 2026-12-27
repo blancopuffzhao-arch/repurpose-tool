@@ -79,15 +79,39 @@ export const PLATFORM_SPECS: Record<Platform, PlatformSpec> = {
     ],
     jsonFields: ["title", "content"],
   },
+  telegram: {
+    platform: "telegram",
+    name: "Telegram channel post",
+    outputLanguage: "same as the source language",
+    rules: [
+      "200–500 characters; short paragraphs of 1–3 lines — channel readers skim.",
+      "One clear hook in the very first sentence.",
+      "No hashtags; at most 2–3 relevant emoji.",
+      "End with a light CTA (e.g. “Full breakdown below” or a question to the channel).",
+    ],
+    jsonFields: ["content"],
+  },
+  gongzhonghao: {
+    platform: "gongzhonghao",
+    name: "公众号推文",
+    outputLanguage: "简体中文（如原文非中文，翻译核心要点为中文）",
+    rules: [
+      "标题 10–28 字：观点、数字或悬念（放 `title` 字段）。",
+      "正文 600–1200 字：开头 1–2 句钩子 → 2–3 个小标题分点 → 结尾升华或行动建议。",
+      "语气克制、专业；可用 1–2 个 emoji 作小标题点缀，不滥用。",
+      "不使用话题标签（公众号不支持 hashtag 玩法）。",
+    ],
+    jsonFields: ["title", "content"],
+  },
 };
 
 export function buildSystemPrompt(): string {
   return [
-    "You are an expert content repurposing editor. You turn ONE long-form source into FIVE platform-native drafts: LinkedIn, X thread, 小红书, 微博, and a newsletter email.",
+    "You are an expert content repurposing editor. You turn ONE long-form source into SEVEN platform-native drafts: LinkedIn, X thread, 小红书, 微博, newsletter, Telegram channel post, and a WeChat Official Account (公众号) post.",
     "Rules:",
     "- Extract only what the source actually says. NEVER invent statistics, quotes, or claims.",
     "- Keep the author's voice; adapt tone/format per platform, don't just paraphrase.",
-    "- 小红书 and 微博 must be in Simplified Chinese (translate key ideas if the source is not Chinese).",
+    "- 小红书, 微博 and 公众号 must be in Simplified Chinese (translate key ideas if the source is not Chinese).",
     "- Other platforms use the source language.",
     '- Respond with ONLY a valid JSON object (no markdown fences, no commentary). The word "json" appears in this prompt to satisfy response_format.',
   ].join("\n");
@@ -109,7 +133,7 @@ export function buildUserPrompt(text: string): string {
     "",
     "First decompose the source: extract golden quotes (原文金句), key points, data points, a one-sentence summary, the target audience, and the overall tone.",
     "",
-    "Then write the five platform drafts following these specs:",
+    "Then write the seven platform drafts following these specs:",
     specs,
     "",
     "Return JSON with EXACTLY this shape:",
@@ -129,6 +153,8 @@ export function buildUserPrompt(text: string): string {
           xiaohongshu: { title: "string", content: "string", hashtags: ["..."] },
           weibo: { content: "string", hashtags: ["..."] },
           newsletter: { title: "string", content: "string" },
+          telegram: { content: "string" },
+          gongzhonghao: { title: "string", content: "string" },
         },
       },
       null,
