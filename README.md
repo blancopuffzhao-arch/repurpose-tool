@@ -10,6 +10,16 @@
 
 ---
 
+## 演示截图
+
+| Landing | 生成器（演示模式，本地生成零成本） |
+|---|---|
+| ![Landing](assets/demo-landing.png) | ![Demo app](assets/demo-app.png) |
+
+线上体验（免费 3 篇，无需任何配置）：<https://blancopuffzhao-arch.github.io/repurpose-tool/>
+
+---
+
 ## 目录结构
 
 ```
@@ -21,7 +31,7 @@ repurpose/
 │   ├── layout.tsx / page.tsx / globals.css / icon.svg   # Landing（英文，转化导向）
 │   ├── app/page.tsx                                     # 生成器主页面（/app）
 │   └── api/
-│       ├── generate/route.ts        # POST：长文 → 5 版贴文（含成本护栏）
+│       ├── generate/route.ts        # POST：长文 → 7 版贴文（含成本护栏）
 │       ├── fetch-url/route.ts       # POST：URL 抓取正文（含基础 SSRF 防护）
 │       └── license/validate/route.ts# POST：license key 校验 stub
 ├── components/
