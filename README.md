@@ -276,4 +276,5 @@ Gumroad 2026 UI 不再提供按订单自动发 key 的开关，MVP 采用**自�
 ## 社区与入口
 
 - X：[@HavenQuant](https://x.com/HavenQuant)（作者账号）
+- TG 频道：https://t.me/+X4n_QyWwuUJiMzA1
 - 国内版内容产品（提示词包 / 实操手册）：SkillPay 货架「[老赵的 AI 自赚技能铺](https://skillpay.alipay.com/public/laozhao-skills)」
